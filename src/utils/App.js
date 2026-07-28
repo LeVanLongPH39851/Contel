@@ -57,8 +57,7 @@ export const loadProgram = (id, programs) => {
     const barsEl = document.getElementById('episode-bars');
     const labelsEl = document.getElementById('episode-labels');
     barsEl.innerHTML = ''; labelsEl.innerHTML = '';
-    const maxEp = Math.max(...p.episodes);
-    p.episodes.forEach((v, i) => {
+    p?.episodes?.forEach((v, i) => {
         const h = Math.round((v / 100) * 250) + 4;
         const color = v >= 75 ? 'var(--green)' : v >= 55 ? 'var(--blue)' : v >= 35 ? 'var(--amber)' : 'var(--red)';
         barsEl.innerHTML += `<div style="flex:1;height:${h}px;background:${color};border-radius:3px 3px 0 0;opacity:${0.5 + i / p.episodes.length * 0.5}" title="${v}%"></div>`;

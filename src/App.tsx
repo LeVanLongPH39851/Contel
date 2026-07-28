@@ -50,6 +50,7 @@ function DashboardContent() {
   const [reportSearchQuery, setReportSearchQuery] = useState("");
   const [scorecardSearchQuery, setScorecardSearchQuery] = useState("");
   const [programSearchQuery, setProgramSearchQuery] = useState("");
+  const [programDetailSearch, setProgramDetailSearch] = useState("");
   const [reportSortConfig, setReportSortConfig] = useState<{ key: string; dir: 'asc' | 'desc' } | null>(null);
   const [scorecardSortConfig, setScorecardSortConfig] = useState<{ key: string; dir: 'asc' | 'desc' } | null>(null);
   const [dropOffTooltip, setDropOffTooltip] = useState<{ x: number; y: number; minute: number; pct: number } | null>(null);
@@ -290,6 +291,23 @@ function DashboardContent() {
     return result;
   }, [dashboard?.ContentHealthScoreReport?.data]);
 
+  const reportValueCounts = useMemo(() => {
+    const data = dashboard?.ContentHealthScoreReport?.data;
+    if (!data) return {} as Record<string, Record<string, number>>;
+    const counts: Record<string, Record<string, number>> = {};
+    for (const key of REPORT_FILTERABLE_KEYS) counts[key] = {};
+    for (const row of data) {
+      for (const key of REPORT_FILTERABLE_KEYS) {
+        const v = row[key];
+        if (v != null && v !== '') {
+          const s = String(v);
+          counts[key][s] = (counts[key][s] ?? 0) + 1;
+        }
+      }
+    }
+    return counts;
+  }, [dashboard?.ContentHealthScoreReport?.data]);
+
   const SCORECARD_FILTERABLE_KEYS = ["status"];
 
   const scorecardUniqueValues = useMemo(() => {
@@ -310,6 +328,23 @@ function DashboardContent() {
       result[key] = Array.from(map[key]).sort();
     }
     return result;
+  }, [dashboard?.ProgramHealthScorecard?.data]);
+
+  const scorecardValueCounts = useMemo(() => {
+    const data = dashboard?.ProgramHealthScorecard?.data;
+    if (!data) return {} as Record<string, Record<string, number>>;
+    const counts: Record<string, Record<string, number>> = {};
+    for (const key of SCORECARD_FILTERABLE_KEYS) counts[key] = {};
+    for (const row of data) {
+      for (const key of SCORECARD_FILTERABLE_KEYS) {
+        const v = row[key];
+        if (v != null && v !== '') {
+          const s = String(v);
+          counts[key][s] = (counts[key][s] ?? 0) + 1;
+        }
+      }
+    }
+    return counts;
   }, [dashboard?.ProgramHealthScorecard?.data]);
 
   const filteredReportData = useMemo(() => {
@@ -476,7 +511,7 @@ function DashboardContent() {
         <div className="header-divider"></div>
         <div className="header-meta"><strong>Nguồn data</strong>VTVgo Data · EPG</div>
         <div className="header-divider"></div>
-        <div className="header-meta"><strong>Phạm vi</strong>Viewing events trên Smart TV</div>
+        <div className="header-meta"><strong style={{ display: 'inline' }}>Phạm vi:</strong><span>&nbsp;Viewing events trên Smart TV</span><br /><span>(75–80% tổng thời gian xem trên VTVgo)</span></div>
         <div className="powered">Powered by <span>NeoTAM</span> · AMI Group</div>
       </div>
 
@@ -648,6 +683,7 @@ function DashboardContent() {
                               </div>
                               {uniqueVals.map(val => {
                                 const checked = selectedVals.includes(val);
+                                const count = scorecardValueCounts[key!]?.[val];
                                 return (
                                   <label
                                     key={val}
@@ -667,10 +703,14 @@ function DashboardContent() {
                                       onChange={() => toggleVal(val)}
                                       style={{ accentColor: '#3d8bff', width: '13px', height: '13px', cursor: 'pointer' }}
                                     />
-                                    {val}
+                                    <span style={{ flex: 1 }}>{val}</span>
+                                    {count != null && (
+                                      <span style={{ fontSize: '11px', color: checked ? 'rgba(61,139,255,0.7)' : '#4a5470', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', padding: '0 6px', lineHeight: '18px', minWidth: '22px', textAlign: 'center' }}>{count}</span>
+                                    )}
                                   </label>
                                 );
                               })}
+
                             </div>
                           )}
                         </th>
@@ -1027,6 +1067,7 @@ function DashboardContent() {
                               </div>
                               {uniqueVals.map(val => {
                                 const checked = selectedVals.includes(val);
+                                const count = reportValueCounts[key]?.[val];
                                 return (
                                   <label
                                     key={val}
@@ -1046,7 +1087,10 @@ function DashboardContent() {
                                       onChange={() => toggleVal(val)}
                                       style={{ accentColor: '#3d8bff', width: '13px', height: '13px', cursor: 'pointer' }}
                                     />
-                                    {val}
+                                    <span style={{ flex: 1 }}>{val}</span>
+                                    {count != null && (
+                                      <span style={{ fontSize: '11px', color: checked ? 'rgba(61,139,255,0.7)' : '#4a5470', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', padding: '0 6px', lineHeight: '18px', minWidth: '22px', textAlign: 'center' }}>{count}</span>
+                                    )}
                                   </label>
                                 );
                               })}
@@ -1131,7 +1175,7 @@ function DashboardContent() {
                     <div style={{ textAlign: 'center' }}>Loading...</div>
                     :
                     <>
-                      {dashboard.PrimeTimeChain19h0022h30.data.map((program: any, index: number) => (
+                      {dashboard?.PrimeTimeChain19h0022h30?.data?.map((program: any, index: number) => (
                         <><div className="dep-row" style={{ background: program['% audience thoát ra'] === primeTimeAnchorValue ? 'var(--ink-5)' : 'var(--ink-3)', borderColor: program['% audience thoát ra'] >= 75 ? 'rgba(255,61,90,.25)' : '' }}>
                           <div>
                             <div className="dep-prog">{program['Chương trình']}</div>
@@ -1144,7 +1188,7 @@ function DashboardContent() {
                             <div className={`metric-num ${program['% audience thoát ra'] >= 75 ? 'red' : program['% audience thoát ra'] >= 35 ? 'amber' : program['% audience thoát ra'] > 10 ? 'blue' : 'green'}`} style={{ fontSize: '16px' }}>{program['% audience thoát ra']?.toFixed(0)}%</div>
                           </div>
                         </div>
-                          {index < dashboard.PrimeTimeChain19h0022h30.data.length - 1 &&
+                          {index < dashboard?.PrimeTimeChain19h0022h30?.data?.length - 1 &&
                             <><div style={{ textAlign: 'center', fontSize: '20px', color: program['% audience tiếp tục xem'] >= 75 ? 'var(--green)' : program['% audience tiếp tục xem'] >= 35 ? 'var(--amber)' : 'var(--red)', padding: '2px' }}>↓</div>
                               <div style={{ textAlign: 'center', fontSize: '11px', color: program['% audience tiếp tục xem'] >= 75 ? 'var(--green)' : program['% audience tiếp tục xem'] >= 35 ? 'var(--amber)' : 'var(--red)', marginTop: '-6px', marginBottom: '2px', fontWeight: '700' }}>{program['% audience tiếp tục xem']?.toFixed(0)}% khán giả tiếp tục xem</div></>
                           }
@@ -1213,7 +1257,7 @@ function DashboardContent() {
                     <div style={{ textAlign: 'center' }}>Loading...</div>
                     :
                     <>
-                      {dashboard.MorningBlock06h3009h00.data.map((program: any, index: number) => (
+                      {dashboard?.MorningBlock06h3009h00?.data?.map((program: any, index: number) => (
                         <><div className="dep-row" style={{ background: program['% audience thoát ra'] === morningAnchorValue ? 'var(--ink-5)' : 'var(--ink-3)', borderColor: program['% audience thoát ra'] >= 75 ? 'rgba(255,61,90,.25)' : '' }}>
                           <div>
                             <div className="dep-prog">{program['Chương trình']}</div>
@@ -1226,7 +1270,7 @@ function DashboardContent() {
                             <div className={`metric-num ${program['% audience thoát ra'] >= 75 ? 'red' : program['% audience thoát ra'] >= 35 ? 'amber' : program['% audience thoát ra'] > 10 ? 'blue' : 'green'}`} style={{ fontSize: '16px' }}>{program['% audience thoát ra']?.toFixed(0)}%</div>
                           </div>
                         </div>
-                          {index < dashboard.MorningBlock06h3009h00.data.length - 1 &&
+                          {index < dashboard?.MorningBlock06h3009h00?.data?.length - 1 &&
                             <><div style={{ textAlign: 'center', fontSize: '20px', color: program['% audience tiếp tục xem'] >= 75 ? 'var(--green)' : program['% audience tiếp tục xem'] >= 35 ? 'var(--amber)' : 'var(--red)', padding: '2px' }}>↓</div>
                               <div style={{ textAlign: 'center', fontSize: '11px', color: program['% audience tiếp tục xem'] >= 75 ? 'var(--green)' : program['% audience tiếp tục xem'] >= 35 ? 'var(--amber)' : 'var(--red)', marginTop: '-6px', marginBottom: '2px', fontWeight: '700' }}>{program['% audience tiếp tục xem']?.toFixed(0)}% khán giả tiếp tục xem</div></>
                           }
@@ -1438,15 +1482,50 @@ function DashboardContent() {
               <div className="section-title">🔍 Chọn chương trình để xem chi tiết</div>
             </div>
             <div className="section-body">
+              {/* Search bar */}
+              <div style={{ position: 'relative', marginBottom: '10px' }}>
+                <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontSize: '14px', color: '#556', pointerEvents: 'none' }}>🔍</span>
+                <input
+                  type="text"
+                  placeholder="Tìm kiếm chương trình..."
+                  value={programDetailSearch}
+                  onChange={(e) => setProgramDetailSearch(e.target.value)}
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    padding: '8px 36px 8px 36px',
+                    borderRadius: '8px',
+                    border: '1px solid #2a3045',
+                    background: '#161b27',
+                    color: '#e0e6f0',
+                    fontSize: '13px',
+                    outline: 'none',
+                    transition: 'border-color 0.2s',
+                  }}
+                  onFocus={e => { e.currentTarget.style.borderColor = '#3d8bff'; }}
+                  onBlur={e => { e.currentTarget.style.borderColor = '#2a3045'; }}
+                />
+                {programDetailSearch && (
+                  <span
+                    onClick={() => setProgramDetailSearch('')}
+                    style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: '#556', fontSize: '16px', lineHeight: 1 }}
+                  >✕</span>
+                )}
+              </div>
               <select
                 className="nav-select-3"
                 onChange={(e) => onChange("programs", e.target.value)}
               >
-                {dashboard?.FilterProgram?.data?.map((programItem) => (
-                  <option key={programItem.program_name} value={programItem.program_name} selected={programItem.program_name === program}>
-                    {programItem.program_name}
-                  </option>
-                ))}
+                {dashboard?.FilterProgram?.data
+                  ?.filter((programItem: any) =>
+                    !programDetailSearch ||
+                    programItem.program_name?.toLowerCase().includes(programDetailSearch.toLowerCase())
+                  )
+                  .map((programItem: any) => (
+                    <option key={programItem.program_name} value={programItem.program_name} selected={programItem.program_name === program}>
+                      {programItem.program_name}
+                    </option>
+                  ))}
               </select>
             </div>
           </div>
