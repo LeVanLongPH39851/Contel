@@ -705,7 +705,7 @@ function DashboardContent() {
                                     />
                                     <span style={{ flex: 1 }}>{val}</span>
                                     {count != null && (
-                                      <span style={{ fontSize: '11px', color: checked ? 'rgba(61,139,255,0.7)' : '#4a5470', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', padding: '0 6px', lineHeight: '18px', minWidth: '22px', textAlign: 'center' }}>{count}</span>
+                                      <span style={{ fontSize: '11px', color: checked ? 'rgba(61,139,255,0.7)' : '#8c93a7ff', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', padding: '0 6px', lineHeight: '18px', minWidth: '22px', textAlign: 'center' }}>{count}</span>
                                     )}
                                   </label>
                                 );
@@ -1089,7 +1089,7 @@ function DashboardContent() {
                                     />
                                     <span style={{ flex: 1 }}>{val}</span>
                                     {count != null && (
-                                      <span style={{ fontSize: '11px', color: checked ? 'rgba(61,139,255,0.7)' : '#4a5470', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', padding: '0 6px', lineHeight: '18px', minWidth: '22px', textAlign: 'center' }}>{count}</span>
+                                      <span style={{ fontSize: '11px', color: checked ? 'rgba(61,139,255,0.7)' : '#8c93a7ff', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', padding: '0 6px', lineHeight: '18px', minWidth: '22px', textAlign: 'center' }}>{count}</span>
                                     )}
                                   </label>
                                 );
