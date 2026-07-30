@@ -118,7 +118,7 @@ function DashboardContent() {
 
   const dates = useMemo(() => {
     const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 23); //1
+    yesterday.setDate(yesterday.getDate() - 30); //1
 
     const startDate = new Date(yesterday);
     startDate.setMonth(startDate.getMonth() - 3);
@@ -147,7 +147,7 @@ function DashboardContent() {
 
   const weekOptions = useMemo(() => {
     const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 23); //1
+    yesterday.setDate(yesterday.getDate() - 30); //1
 
     const startDate = new Date(yesterday);
     startDate.setMonth(startDate.getMonth() - 3);
